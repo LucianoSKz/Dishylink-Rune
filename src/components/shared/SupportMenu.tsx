@@ -4,6 +4,7 @@ import type { TFunction } from "i18next";
 import { PlayIcon } from "lucide-react";
 import type { TranslationKey } from "@core/i18n/resources";
 import { cn } from "@/lib/utils";
+import { openExternal } from "@/lib/openExternal";
 import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
 import { NewBadge } from "../ui/new-badge";
 import { HeartIcon } from "../../assets/icons/HeartIcon";
@@ -29,17 +30,9 @@ type IconComponent = React.ComponentType<React.ComponentProps<"svg"> & { size?: 
 const APP_VERSION = __APP_VERSION__;
 
 // Electron's renderer is sandboxed with no shell access, so it has to cross
-// the preload bridge to main, which owns `shell.openExternal`. The web dev
-// harness and the extension's pages are already a browser tab, so
-// `window.open` is the whole job there.
-function openExternal(url: string): void {
-  if (window.dishlink?.openExternal) {
-    window.dishlink.openExternal(url);
-    return;
-  }
-  window.open(url, "_blank", "noopener,noreferrer");
-}
-
+// the preload bridge to main, which owns `shell.openExternal`. Tauri crosses
+// its own bridge; the web dev harness and the extension's pages are already a
+// browser tab, so `window.open` is the whole job there.
 const MENU_ITEM =
   "flex w-full items-center gap-2.5 rounded-[8px] px-2 py-2 text-left text-[13px] text-ink no-underline transition-colors hover:bg-hairline";
 const MENU_LABEL =

@@ -275,6 +275,25 @@ fn extract_message(body: &str) -> Option<String> {
 }
 
 #[tauri::command]
+fn open_external(url: String) -> Result<(), String> {
+    let parsed = tauri::Url::parse(&url).map_err(|error| error.to_string())?;
+    if !matches!(parsed.scheme(), "http" | "https" | "mailto") {
+        return Err(format!("Refusing to open {} URLs", parsed.scheme()));
+    }
+    let mut child = Command::new("xdg-open")
+        .arg(parsed.as_str())
+        .stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .spawn()
+        .map_err(|error| format!("Failed to open the URL: {error}"))?;
+    std::thread::spawn(move || {
+        let _ = child.wait();
+    });
+    Ok(())
+}
+
+#[tauri::command]
 async fn starlink_signin(
     app: AppHandle,
     backend: State<'_, BackendInfo>,
@@ -480,6 +499,7 @@ fn create_app() -> tauri::Result<tauri::App> {
             notification_state,
             set_notifications_wanted,
             notify_alert,
+            open_external,
             starlink_signin
         ])
         .setup(|app| {

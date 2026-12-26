@@ -6,6 +6,7 @@ import { Button } from "../ui/button";
 import { PromptDialog } from "./PromptDialog";
 import { SUPPORT_LINKS } from "./supportLinks";
 import { readLocale } from "@/lib/locale";
+import { openExternal } from "@/lib/openExternal";
 import { releaseNotesSince } from "@/lib/releaseNotes";
 import { HeartIcon } from "../../assets/icons/HeartIcon";
 import { HandHeartIcon } from "../../assets/icons/HandHeartIcon";
@@ -21,12 +22,6 @@ import {
   whatsNewDue,
   whatsNewLastSeen,
 } from "@/lib/whatsNew";
-
-function open(url: string): void {
-  // The desktop renderer has no shell access, so it crosses the preload bridge.
-  if (window.dishlink?.openExternal) window.dishlink.openExternal(url);
-  else window.open(url, "_blank", "noopener,noreferrer");
-}
 
 type Showing = PromptId | "whatsNew";
 
@@ -154,7 +149,7 @@ function WhatsNew({ onDone }: { onDone: () => void }) {
           variant='outline'
           size='lg'
           className='w-full max-w-[320px] cursor-pointer'
-          onClick={() => open(SUPPORT_LINKS.buyMeACoffee)}
+          onClick={() => openExternal(SUPPORT_LINKS.buyMeACoffee)}
         >
           <CoffeeIcon />
           {t("support.buyMeACoffee")}
@@ -218,7 +213,7 @@ export function AppPrompts() {
     close();
   };
   const acted = (url: string): void => {
-    open(url);
+    openExternal(url);
     retirePrompt(showing);
     close();
   };

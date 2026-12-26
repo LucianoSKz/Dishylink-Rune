@@ -177,10 +177,10 @@
       "description": "Permission identifier",
       "oneOf": [
         {
-          "description": "Allow the Dishylink bridge commands: automatic Starlink sign-in and native notifications.",
+          "description": "Allow the Dishylink bridge commands: automatic Starlink sign-in, native notifications and opening external links.",
           "type": "string",
           "const": "allow-bridge-commands",
-          "markdownDescription": "Allow the Dishylink bridge commands: automatic Starlink sign-in and native notifications."
+          "markdownDescription": "Allow the Dishylink bridge commands: automatic Starlink sign-in, native notifications and opening external links."
         },
         {
           "description": "Default core plugins set.\n#### This default permission set includes:\n\n- `core:path:default`\n- `core:event:default`\n- `core:window:default`\n- `core:webview:default`\n- `core:app:default`\n- `core:image:default`\n- `core:resources:default`\n- `core:menu:default`\n- `core:tray:default`",
