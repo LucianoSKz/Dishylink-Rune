@@ -130,5 +130,5 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           gh release upload "${{ needs.prepare.outputs.tag }}" \
-            out/*.pkg.tar.zst \
+            out/dishylink-rune-[0-9]*.pkg.tar.zst \
             --clobber --repo "$GITHUB_REPOSITORY"
