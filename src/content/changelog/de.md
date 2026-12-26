@@ -2,6 +2,12 @@
 
 Alle wichtigen Änderungen an Dishylink sind hier dokumentiert.
 
+## [1.4.1] - 2026-12-26
+
+### Behoben
+
+- Links im Support-Menü und in Update-Hinweisen öffnen sich jetzt im Standardbrowser.
+
 ## [1.4.0] - 2026-12-23
 
 ### WLAN-Netzwerke

@@ -2,6 +2,12 @@
 
 All notable changes to Dishylink are documented here.
 
+## [1.4.1] - 2026-12-26
+
+### Fixed
+
+- Links in the support menu and update prompts now open in your default browser.
+
 ## [1.4.0] - 2026-12-23
 
 ### WiFi networks

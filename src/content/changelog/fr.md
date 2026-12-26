@@ -2,6 +2,12 @@
 
 Toutes les modifications notables de Dishylink sont consignées ici.
 
+## [1.4.1] - 2026-12-26
+
+### Corrections
+
+- Les liens du menu d'assistance et des fenêtres de mise à jour s'ouvrent désormais dans le navigateur par défaut.
+
 ## [1.4.0] - 2026-12-23
 
 ### Réseaux Wi-Fi

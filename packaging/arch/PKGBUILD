@@ -1,6 +1,6 @@
 # Maintainer: LucianoSkx <119303862+LucianoSkx@users.noreply.github.com>
 pkgname=dishylink-rune
-pkgver=1.4.0
+pkgver=1.4.1
 pkgrel=1
 pkgdesc="Starlink performance and health monitor (Linux Tauri shell, no Electron)"
 arch=('x86_64')

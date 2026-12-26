@@ -74,8 +74,12 @@ describe("isNewerRelease", () => {
 
 describe("releaseNotesSince", () => {
   it("gives only the releases after the last one seen", () => {
-    expect(releaseNotesSince("1.3.1", "en").map((release) => release.version)).toEqual(["1.4.0"]);
+    expect(releaseNotesSince("1.3.1", "en").map((release) => release.version)).toEqual([
+      "1.4.1",
+      "1.4.0",
+    ]);
     expect(releaseNotesSince("1.3", "en").map((release) => release.version)).toEqual([
+      "1.4.1",
       "1.4.0",
       "1.3.1",
     ]);
