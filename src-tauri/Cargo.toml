@@ -1,6 +1,6 @@
 [package]
 name = "dishylink"
-version = "1.3.1"
+version = "1.4.0"
 description = "Dishylink for Linux (Tauri shell, no Electron)"
 edition = "2021"
 
