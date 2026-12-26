@@ -1,17 +1,17 @@
 import { useEffect, useState } from "react";
 import { Trans, useTranslation } from "react-i18next";
-import { PlayIcon, SparklesIcon } from "lucide-react";
-import { MediaDialog } from "./MediaDialog";
+import { SparklesIcon } from "lucide-react";
 import type { TranslationKey } from "@core/i18n/resources";
 import { Button } from "../ui/button";
 import { PromptDialog } from "./PromptDialog";
 import { SUPPORT_LINKS } from "./supportLinks";
+import { readLocale } from "@/lib/locale";
+import { releaseNotesSince } from "@/lib/releaseNotes";
 import { HeartIcon } from "../../assets/icons/HeartIcon";
 import { HandHeartIcon } from "../../assets/icons/HandHeartIcon";
 import { StarIcon } from "../../assets/icons/StarIcon";
 import { CoffeeIcon } from "../../assets/icons/CoffeeIcon";
 import { PatreonIcon } from "../../assets/icons/PatreonIcon";
-import { JobmateBanner } from "./JobmateBanner";
 import { promptDue, retirePrompt, snoozePrompt, type PromptId } from "@/lib/promptSchedule";
 import { reviewStore, reviewUrl } from "@/lib/storeReview";
 import {
@@ -55,51 +55,72 @@ const FUNDING: {
   { href: SUPPORT_LINKS.patreon, icon: PatreonIcon, label: "support.patreon" },
 ];
 
-const WALKTHROUGH_EMBED = "https://www.youtube-nocookie.com/embed/BxpOIzJBlg8?autoplay=1&rel=0";
+const INLINE_MARKUP = /(\*\*[^*]+\*\*|`[^`]+`)/;
 
-function JobmateCard() {
-  const { t } = useTranslation();
+/** The changelog's inline Markdown: **bold** and `code`. */
+function NoteText({ text }: { text: string }) {
+  return text.split(INLINE_MARKUP).map((part, i) => {
+    if (part.startsWith("**") && part.endsWith("**") && part.length > 4) {
+      return (
+        <strong key={i} className='font-semibold text-ink'>
+          {part.slice(2, -2)}
+        </strong>
+      );
+    }
+    if (part.startsWith("`") && part.endsWith("`") && part.length > 2) {
+      return (
+        <code key={i} className='rounded bg-surface px-1 py-0.5 font-mono text-[0.9em]'>
+          {part.slice(1, -1)}
+        </code>
+      );
+    }
+    return part;
+  });
+}
+
+function FullReleaseNotes() {
+  const releases = releaseNotesSince(whatsNewLastSeen(), readLocale());
+
   return (
-    <button
-      type='button'
-      onClick={() => open(SUPPORT_LINKS.jobmateFromReleaseNotes)}
-      className='group block w-full cursor-pointer overflow-hidden rounded-2xl border-[1.5px] border-[#1a1a1a] bg-card p-0 text-left transition-transform hover:-translate-y-0.5'
-    >
-      <JobmateBanner badge={t("support.new")} tagline={t("support.jobmateTagline")} />
-      <span className='flex items-center gap-3 border-t-[1.5px] border-[#1a1a1a] px-5 py-3.5'>
-        <span className='flex-1 text-[15px] leading-snug font-semibold text-ink'>
-          {t("support.jobmate")}
-        </span>
-        <span
-          aria-hidden
-          className='text-[18px] text-ink-secondary transition-transform group-hover:translate-x-1'
-        >
-          →
-        </span>
-      </span>
-    </button>
+    <div className='mt-7 text-left'>
+      {releases.map((release) => (
+        <section key={release.version} className='mt-8 first:mt-0'>
+          {releases.length > 1 && (
+            <h3 className='border-b border-hairline pb-2 font-mono text-[15px] font-semibold text-ink'>
+              {release.version}
+            </h3>
+          )}
+          {release.sections.map((section, sectionIndex) => (
+            <div key={sectionIndex} className='mt-5 first:mt-0'>
+              {section.title && (
+                <h4 className='font-mono text-[11px] tracking-[0.2em] text-ink-muted uppercase'>
+                  {section.title}
+                </h4>
+              )}
+              <ul className='mt-2 list-disc space-y-2 pl-5 text-[14px] leading-relaxed text-ink-secondary marker:text-ink-muted'>
+                {section.items.map((item, itemIndex) =>
+                  item.bullet ? (
+                    <li key={itemIndex}>
+                      <NoteText text={item.text} />
+                    </li>
+                  ) : (
+                    <p key={itemIndex} className='-ml-5'>
+                      <NoteText text={item.text} />
+                    </p>
+                  ),
+                )}
+              </ul>
+            </div>
+          ))}
+        </section>
+      ))}
+    </div>
   );
 }
 
 function WhatsNew({ onDone }: { onDone: () => void }) {
   const { t } = useTranslation();
-  const [watching, setWatching] = useState(false);
-
-  if (watching) {
-    return (
-      <MediaDialog title={t("whatsNew.watch")} onDismiss={onDone} onBack={() => setWatching(false)}>
-        <JobmateCard />
-        <iframe
-          src={WALKTHROUGH_EMBED}
-          title={t("whatsNew.watch")}
-          allow='autoplay; encrypted-media; picture-in-picture; fullscreen'
-          allowFullScreen
-          referrerPolicy='strict-origin-when-cross-origin'
-          className='mt-5 block aspect-video w-full rounded-xl border-0 bg-black'
-        />
-      </MediaDialog>
-    );
-  }
+  const [showingFullNotes, setShowingFullNotes] = useState(false);
 
   return (
     <PromptDialog
@@ -107,38 +128,41 @@ function WhatsNew({ onDone }: { onDone: () => void }) {
       title={t("whatsNew.title", { version: WHATS_NEW_RELEASE })}
       onDismiss={onDone}
     >
-      <ul className='mt-7 list-disc space-y-2.5 pl-5 text-left text-[14px] leading-relaxed text-ink-secondary marker:text-ink-muted'>
-        {highlightsSince(whatsNewLastSeen()).map(({ title, body }) => (
-          <li key={body}>
-            {title && <strong className='font-semibold text-ink'>{t(title)} </strong>}
-            {t(body)}
-          </li>
-        ))}
-      </ul>
+      {showingFullNotes ? (
+        <FullReleaseNotes />
+      ) : (
+        <ul className='mt-7 list-disc space-y-2.5 pl-5 text-left text-[14px] leading-relaxed text-ink-secondary marker:text-ink-muted'>
+          {highlightsSince(whatsNewLastSeen()).map(({ title, body }) => (
+            <li key={body}>
+              {title && <strong className='font-semibold text-ink'>{t(title)} </strong>}
+              {t(body)}
+            </li>
+          ))}
+        </ul>
+      )}
 
       <button
         type='button'
-        onClick={() => open(SUPPORT_LINKS.releaseNotes)}
+        onClick={() => setShowingFullNotes((showing) => !showing)}
         className='mt-5 cursor-pointer border-0 bg-transparent text-[13px] text-ink-secondary transition-colors hover:text-ink'
       >
-        {t("whatsNew.releaseNotes")} →
+        {showingFullNotes ? `← ${t("common.back")}` : `${t("whatsNew.releaseNotes")} →`}
       </button>
 
       <div className='mt-7 flex flex-col items-center'>
-        <JobmateCard />
         <Button
           variant='outline'
           size='lg'
-          className='mt-3 w-full cursor-pointer'
-          onClick={() => setWatching(true)}
+          className='w-full max-w-[320px] cursor-pointer'
+          onClick={() => open(SUPPORT_LINKS.buyMeACoffee)}
         >
-          <PlayIcon />
-          {t("whatsNew.watch")}
+          <CoffeeIcon />
+          {t("support.buyMeACoffee")}
         </Button>
         <button
           type='button'
           onClick={onDone}
-          className='mt-5 cursor-pointer border-0 bg-transparent text-[13px] text-ink-secondary/80 transition-colors hover:text-ink'
+          className='mt-4 cursor-pointer border-0 bg-transparent text-[13px] text-ink-secondary/80 transition-colors hover:text-ink'
         >
           {t("whatsNew.gotIt")}
         </button>

@@ -15,7 +15,6 @@ export const SUPPORT_LINKS = {
   buyMeACoffee: "https://buymeacoffee.com/daveyhert",
   patreon: "https://www.patreon.com/DaveyHert",
   downloadPage: "https://dishylink.com/#get",
-  releaseNotes: `${REPO}/blob/master/CHANGELOG.md`,
   reportIssue: `${REPO}/issues/new?labels=bug`,
   requestFeature: "https://buymeacoffee.com/daveyhert/e/591024",
   contact: "mailto:hello@dishylink.com",
@@ -23,7 +22,6 @@ export const SUPPORT_LINKS = {
   linkedin: "http://linkedin.com/in/daveyhert/",
   privacyPolicy: `${REPO}/blob/master/PRIVACY.md`,
   disclaimer: `${REPO}/blob/master/DISCLAIMER.md`,
-  jobmateFromReleaseNotes: `${JOBMATE}&utm_content=release_notes`,
   jobmateFromSupportMenu: `${JOBMATE}&utm_content=support_menu`,
   jobmateVideo: "https://youtu.be/BxpOIzJBlg8",
 };
