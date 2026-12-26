@@ -120,6 +120,7 @@ jobs:
             bash -euo pipefail -c '
               pacman -Syu --noconfirm --needed git nodejs npm rust pkgconf openssl gtk3 webkit2gtk-4.1 libayatana-appindicator libappindicator
               useradd -m builder
+              echo "PACKAGER=\"LucianoSkx <119303862+LucianoSkx@users.noreply.github.com>\"" >> /etc/makepkg.conf
               mkdir -p /build
               cp /repo/packaging/arch/PKGBUILD /build/
               chown -R builder:builder /build /out
